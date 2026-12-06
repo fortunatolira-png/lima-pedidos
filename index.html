@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lima Produtos de Limpeza - Fazer Pedido</title>
+<style>
+  * { box-sizing: border-box; font-family: Arial, sans-serif; }
+  body { margin: 0; background: #f2f5f8; color: #222; padding-bottom: 90px; }
+  header { background: #1565c0; color: #fff; padding: 16px; text-align: center; }
+  header h1 { margin: 0; font-size: 20px; }
+  header p { margin: 4px 0 0; font-size: 13px; opacity: 0.9; }
+  .card { background: #fff; margin: 12px; padding: 14px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+  .card h2 { margin: 0 0 10px; font-size: 16px; color: #1565c0; border-bottom: 1px solid #eee; padding-bottom: 6px; }
+  label { display: block; font-size: 12px; font-weight: bold; margin-top: 8px; color: #444; }
+  input, select, textarea { width: 100%; padding: 10px; margin-top: 4px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; }
+  .row { display: flex; gap: 8px; }
+  .row > div { flex: 1; }
+  .prod-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #f0f0f0; }
+  .prod-info { flex: 1; padding-right: 8px; }
+  .prod-nome { font-weight: bold; font-size: 14px; }
+  .prod-preco { color: #2e7d32; font-weight: bold; font-size: 13px; margin-top: 2px; }
+  .qtd-box { display: flex; align-items: center; gap: 6px; }
+  .btn-qtd { width: 32px; height: 32px; border: none; border-radius: 6px; background: #1565c0; color: #fff; font-size: 18px; font-weight: bold; cursor: pointer; }
+  .btn-qtd.menos { background: #e0e0e0; color: #333; }
+  .qtd-val { min-width: 24px; text-align: center; font-weight: bold; font-size: 15px; }
+  .barra-fixa { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid #ddd; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 -2px 8px rgba(0,0,0,0.1); }
+  .total-txt { font-size: 16px; font-weight: bold; color: #1565c0; }
+  .btn-enviar { background: #2e7d32; color: #fff; border: none; padding: 12px 20px; border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer; }
+  .btn-enviar:disabled { background: #999; }
+  #sucessoBox { display: none; text-align: center; padding: 24px 16px; }
+  .badge-ok { background: #e8f5e9; color: #2e7d32; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; display: inline-block; margin-bottom: 10px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>LIMA PRODUTOS DE LIMPEZA</h1>
+  <p>Faça seu cadastro e monte seu pedido online</p>
+</header>
+
+<div id="formContainer">
+  <div class="card">
+    <h2>1. Seu Cadastro Completo</h2>
+    <label>Nome Completo *</label>
+    <input type="text" id="cliNome" placeholder="Ex: Maria da Silva" required>
+    
+    <div class="row">
+      <div>
+        <label>WhatsApp / Telefone *</label>
+        <input type="tel" id="cliTel" placeholder="(83) 99999-9999" required>
+      </div>
+      <div>
+        <label>CPF ou CNPJ (opcional)</label>
+        <input type="text" id="cliCpf" placeholder="000.000.000-00">
+      </div>
+    </div>
+
+    <label>Endereço (Rua e Número) *</label>
+    <input type="text" id="cliEnd" placeholder="Ex: Rua das Flores, 120" required>
+
+    <div class="row">
+      <div>
+        <label>Bairro *</label>
+        <input type="text" id="cliBairro" placeholder="Ex: Três Irmãs" required>
+      </div>
+      <div>
+        <label>Cidade *</label>
+        <input type="text" id="cliCidade" value="Campina Grande" required>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>2. Escolha os Produtos</h2>
+    <input type="text" id="buscaProd" placeholder="Buscar produto por nome..." oninput="renderizarProdutos()" style="margin-bottom:10px;">
+    <div id="listaProdutos">Carregando catálogo da loja...</div>
+  </div>
+
+  <div class="card">
+    <h2>3. Pagamento e Observações</h2>
+    <label>Forma de Pagamento Preferida</label>
+    <select id="formaPagto">
+      <option value="PIX">PIX</option>
+      <option value="DINHEIRO">Dinheiro</option>
+      <option value="30 DIAS">A Prazo (30 Dias)</option>
+      <option value="2X (30/60)">Parcelado 2x (30/60 Dias)</option>
+    </select>
+
+    <label>Observação (opcional)</label>
+    <textarea id="obsPedido" rows="2" placeholder="Ex: Entregar pela manhã, falar com minha irmã..."></textarea>
+  </div>
+</div>
+
+<div id="sucessoBox" class="card">
+  <div class="badge-ok">PEDIDO ENVIADO COM SUCESSO!</div>
+  <h2>Obrigado pelo seu pedido!</h2>
+  <p id="resumoEnviado" style="font-size:14px; color:#444; line-height:1.5;"></p>
+  <button class="btn-enviar" style="margin-top:14px; width:100%;" onclick="novoPedido()">Fazer Outro Pedido</button>
+</div>
+
+<div class="barra-fixa" id="barraFixa">
+  <div>
+    <div style="font-size:11px; color:#666;" id="qtdItensTxt">0 itens</div>
+    <div class="total-txt" id="totalTxt">R$ 0,00</div>
+  </div>
+  <button class="btn-enviar" id="btnEnviar" onclick="enviarPedido()">Enviar Pedido</button>
+</div>
+
+<script>
+const DB_URL = "https://appvendaslima-default-rtdb.firebaseio.com/lima_produtos_limpeza";
+let produtos = [];
+let carrinho = {};
+
+window.onload = async function() {
+  const salvo = JSON.parse(localStorage.getItem("lima_cliente_dados") || "{}");
+  if (salvo.nome) document.getElementById("cliNome").value = salvo.nome;
+  if (salvo.telefone) document.getElementById("cliTel").value = salvo.telefone;
+  if (salvo.cpfCnpj) document.getElementById("cliCpf").value = salvo.cpfCnpj;
+  if (salvo.endereco) document.getElementById("cliEnd").value = salvo.endereco;
+  if (salvo.bairro) document.getElementById("cliBairro").value = salvo.bairro;
+  if (salvo.cidade) document.getElementById("cliCidade").value = salvo.cidade;
+  await carregarCatalogo();
+};
+
+async function carregarCatalogo() {
+  const div = document.getElementById("listaProdutos");
+  try {
+    const resp = await fetch(DB_URL + "/produtos.json?t=" + Date.now());
+    if (!resp.ok) {
+      div.innerHTML = "<p style='color:red;'>Erro HTTP " + resp.status + "</p>";
+      return;
+    }
+    let data = await resp.json();
+    if (typeof data === "string") data = JSON.parse(data);
+    const lista = Array.isArray(data) ? data : Object.values(data || {});
+    produtos = lista.filter(p => p && p.nome && Number(p.precoVenda) > 0);
+    renderizarProdutos();
+  } catch (e) {
+    div.innerHTML = "<p style='color:red;'>Erro: " + e.message + "</p>";
+  }
+}
+
+function renderizarProdutos() {
+  const termo = document.getElementById("buscaProd").value.toLowerCase().trim();
+  const filtrados = produtos.filter(p => p.nome.toLowerCase().includes(termo));
+  const div = document.getElementById("listaProdutos");
+  if (filtrados.length === 0) {
+    div.innerHTML = "<p style='color:#666; font-size:13px;'>Nenhum produto encontrado.</p>";
+    return;
+  }
+  div.innerHTML = filtrados.map(p => {
+    const qtd = carrinho[p.id] || 0;
+    const preco = Number(p.precoVenda).toFixed(2).replace(".", ",");
+    return '<div class="prod-item">' +
+      '<div class="prod-info"><div class="prod-nome">' + p.nome + '</div><div class="prod-preco">R$ ' + preco + '</div></div>' +
+      '<div class="qtd-box">' +
+      '<button class="btn-qtd menos" onclick="alterarQtd(\'' + p.id + '\', -1)">-</button>' +
+      '<span class="qtd-val">' + qtd + '</span>' +
+      '<button class="btn-qtd" onclick="alterarQtd(\'' + p.id + '\', 1)">+</button>' +
+      '</div></div>';
+  }).join("");
+}
+
+function alterarQtd(id, delta) {
+  const atual = carrinho[id] || 0;
+  const novo = Math.max(0, atual + delta);
+  if (novo === 0) delete carrinho[id];
+  else carrinho[id] = novo;
+  renderizarProdutos();
+  atualizarTotal();
+}
+
+function atualizarTotal() {
+  let total = 0, itens = 0;
+  for (const [id, qtd] of Object.entries(carrinho)) {
+    const p = produtos.find(x => x.id === id);
+    if (p) { total += Number(p.precoVenda) * qtd; itens += qtd; }
+  }
+  document.getElementById("qtdItensTxt").innerText = itens + (itens === 1 ? " item" : " itens");
+  document.getElementById("totalTxt").innerText = "R$ " + total.toFixed(2).replace(".", ",");
+}
+
+async function enviarPedido() {
+  const nome = document.getElementById("cliNome").value.trim();
+  const telefone = document.getElementById("cliTel").value.trim();
+  const cpfCnpj = document.getElementById("cliCpf").value.trim();
+  const endereco = document.getElementById("cliEnd").value.trim();
+  const bairro = document.getElementById("cliBairro").value.trim();
+  const cidade = document.getElementById("cliCidade").value.trim();
+  const formaPagamento = document.getElementById("formaPagto").value;
+  const observacao = document.getElementById("obsPedido").value.trim();
+
+  if (!nome || !telefone || !endereco || !bairro || !cidade) {
+    alert("Preencha todos os campos obrigatórios (*) do cadastro.");
+    return;
+  }
+  const ids = Object.keys(carrinho);
+  if (ids.length === 0) {
+    alert("Escolha pelo menos 1 produto.");
+    return;
+  }
+
+  localStorage.setItem("lima_cliente_dados", JSON.stringify({ nome, telefone, cpfCnpj, endereco, bairro, cidade }));
+
+  let total = 0;
+  const itensLista = ids.map(id => {
+    const p = produtos.find(x => x.id === id);
+    const qtd = carrinho[id];
+    const sub = Number(p.precoVenda) * qtd;
+    total += sub;
+    return { produtoId: p.id, nome: p.nome, qtd: qtd, precoUnit: Number(p.precoVenda), subtotal: sub };
+  });
+
+  const pedidoObj = {
+    id: "WEB_" + Date.now(),
+    dataMs: Date.now(),
+    status: "PENDENTE",
+    cliente: { nome, telefone, cpfCnpj, endereco, bairro, cidade },
+    formaPagamento,
+    observacao,
+    total: Number(total.toFixed(2)),
+    itens: itensLista
+  };
+
+const btn = document.getElementById("btnEnviar");
+btn.disabled = true;
+btn.innerText = "Enviando...";
+try {
+const resp = await fetch(DB_URL + "/pedidos_online/" + pedidoObj.id + ".json", {
+method: "PUT",
+headers: { "Content-Type": "application/json" },
+body: JSON.stringify(pedidoObj)
+});
+if (!resp.ok) throw new Error("HTTP " + resp.status);
+document.getElementById("formContainer").style.display = "none";
+document.getElementById("barraFixa").style.display = "none";
+document.getElementById("sucessoBox").style.display = "block";
+document.getElementById("resumoEnviado").innerHTML = "Cliente: " + nome + "<br>Entrega: " + endereco + " - " + bairro + ", " + cidade + "<br>Total: R$ " + total.toFixed(2).replace(".", ",") + "<br><br>Pedido recebido com sucesso!";
+  } catch (e) {
+    alert("Erro ao enviar: " + e.message);
+    btn.disabled = false;
+    btn.innerText = "Enviar Pedido";
+  }
+}
+
+function novoPedido() {
+  carrinho = {};
+  document.getElementById("obsPedido").value = "";
+  renderizarProdutos();
+  atualizarTotal();
+  document.getElementById("sucessoBox").style.display = "none";
+  document.getElementById("formContainer").style.display = "block";
+  document.getElementById("barraFixa").style.display = "flex";
+  const btn = document.getElementById("btnEnviar");
+  btn.disabled = false;
+  btn.innerText = "Enviar Pedido";
+}
+</script>
+</body>
+</html>
