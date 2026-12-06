@@ -95,6 +95,13 @@
 <div id="sucessoBox" class="card">
   <div class="badge-ok">PEDIDO ENVIADO COM SUCESSO!</div>
   <h2>Obrigado pelo seu pedido!</h2>
+    <div id="boxPix" style="display:none; background:#f1f8e9; border:1px solid #81c784; border-radius:10px; padding:14px; margin:14px 0;">
+    <div style="font-weight:bold; color:#2e7d32; font-size:15px; margin-bottom:6px;">Pagamento via PIX (Valor já incluso)</div>
+    <div style="font-size:12px; color:#444; margin-bottom:8px;">Copie o código abaixo e cole na opção <strong>PIX Copia e Cola</strong> do seu banco:</div>
+    <textarea id="txtPixCopiaCola" readonly rows="3" style="width:100%; font-family:monospace; font-size:11px; background:#fff; border:1px solid #ccc; border-radius:6px; padding:8px;"></textarea>
+    <button type="button" onclick="copiarPix()" style="background:#1565c0; color:#fff; border:none; padding:12px; border-radius:8px; font-weight:bold; width:100%; margin-top:8px; cursor:pointer; font-size:14px;">Copiar Código PIX</button>
+    <a id="btnComprovanteWa" href="https://wa.me" target="_blank" style="display:block; background:#25D366; color:#fff; text-decoration:none; padding:12px; border-radius:8px; font-weight:bold; margin-top:8px; font-size:14px;">Enviar Comprovante no WhatsApp</a>
+  </div>
   <p id="resumoEnviado" style="font-size:14px; color:#444; line-height:1.5;"></p>
   <a href="https://wa.me" target="_blank" style="display:block;background:#25D366;color:#fff;text-decoration:none;padding:12px;border-radius:8px;font-weight:bold;margin-top:14px;">Falar com a Loja no WhatsApp</a><button class="btn-enviar" style="margin-top:10px; width:100%;" onclick="novoPedido()">Fazer Outro Pedido</button>
 </div>
@@ -240,7 +247,7 @@ document.getElementById("sucessoBox").style.display = "block";
       document.getElementById("boxPix").style.display = "block";
       document.getElementById("txtPixCopiaCola").value = gerarPayloadPix(total);
       const msgWa = encodeURIComponent("Olá! Acabei de fazer um pedido no valor de R$ " + total.toFixed(2).replace(".", ",") + " (" + nome + "). Segue o comprovante do PIX:");
-      document.getElementById("btnComprovanteWa").href = "https://wa.me" + msgWa;
+      document.getElementById("btnComprovanteWa").href = "https://wa.me/5583998384247?text=" + msgWa;
     } else {
       document.getElementById("boxPix").style.display = "none";
     }
