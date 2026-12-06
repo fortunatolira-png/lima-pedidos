@@ -236,12 +236,71 @@ if (!resp.ok) throw new Error("HTTP " + resp.status);
 document.getElementById("formContainer").style.display = "none";
 document.getElementById("barraFixa").style.display = "none";
 document.getElementById("sucessoBox").style.display = "block";
+    if (formaPagamento === "PIX") {
+      document.getElementById("boxPix").style.display = "block";
+      document.getElementById("txtPixCopiaCola").value = gerarPayloadPix(total);
+      const msgWa = encodeURIComponent("Olá! Acabei de fazer um pedido no valor de R$ " + total.toFixed(2).replace(".", ",") + " (" + nome + "). Segue o comprovante do PIX:");
+      document.getElementById("btnComprovanteWa").href = "https://wa.me" + msgWa;
+    } else {
+      document.getElementById("boxPix").style.display = "none";
+    }
 document.getElementById("resumoEnviado").innerHTML = "Cliente: " + nome + "<br>Entrega: " + endereco + " - " + bairro + ", " + cidade + "<br>Total: R$ " + total.toFixed(2).replace(".", ",") + "<br><br>Pedido recebido com sucesso!";
   } catch (e) {
     alert("Erro ao enviar: " + e.message);
     btn.disabled = false;
     btn.innerText = "Enviar Pedido";
   }
+}
+
+function montarCampoEMV(id, valor) {
+  const tam = String(valor.length).padStart(2, "0");
+  return id + tam + valor;
+}
+
+function calcularCRC16(payload) {
+  let crc = 0xFFFF;
+  for (let i = 0; i < payload.length; i++) {
+    crc ^= (payload.charCodeAt(i) << 8);
+    for (let j = 0; j < 8; j++) {
+      if ((crc & 0x8000) !== 0) crc = ((crc << 1) ^ 0x1021) & 0xFFFF;
+      else crc = (crc << 1) & 0xFFFF;
+    }
+  }
+  return crc.toString(16).toUpperCase().padStart(4, "0");
+}
+
+function gerarPayloadPix(valorNum) {
+  const chave = "+5583998384247";
+  const nomeRecebedor = "LIMA PRODUTOS DE LIMPEZA";
+  const cidade = "CAMPINA GRANDE";
+  const valorStr = Number(valorNum).toFixed(2);
+  const gui = montarCampoEMV("00", "br.gov.bcb.pix");
+  const key = montarCampoEMV("01", chave);
+  const merchantAccount = montarCampoEMV("26", gui + key);
+  const txid = montarCampoEMV("05", "LIMA" + String(Date.now()).slice(-6));
+  const additionalData = montarCampoEMV("62", txid);
+
+  const semCrc =
+    montarCampoEMV("00", "01") +
+    merchantAccount +
+    montarCampoEMV("52", "0000") +
+    montarCampoEMV("53", "986") +
+    montarCampoEMV("54", valorStr) +
+    montarCampoEMV("58", "BR") +
+    montarCampoEMV("59", nomeRecebedor) +
+    montarCampoEMV("60", cidade) +
+    additionalData +
+    "6304";
+
+  return semCrc + calcularCRC16(semCrc);
+}
+
+function copiarPix() {
+  const campo = document.getElementById("txtPixCopiaCola");
+  campo.select();
+  campo.setSelectionRange(0, 99999);
+  navigator.clipboard.writeText(campo.value);
+  alert("Código PIX copiado! Agora abra o app do seu banco e escolha PIX Copia e Cola.");
 }
 
 function novoPedido() {
