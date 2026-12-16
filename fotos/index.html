@@ -1,0 +1,324 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lima Produtos de Limpeza - Fazer Pedido</title>
+<style>
+  * { box-sizing: border-box; font-family: Arial, sans-serif; }
+  body { margin: 0; background: #f2f5f8; color: #222; padding-bottom: 90px; }
+  header { background: #1565c0; color: #fff; padding: 16px; text-align: center; }
+  header h1 { margin: 0; font-size: 20px; }
+  header p { margin: 4px 0 0; font-size: 13px; opacity: 0.9; }
+  .card { background: #fff; margin: 12px; padding: 14px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+  .card h2 { margin: 0 0 10px; font-size: 16px; color: #1565c0; border-bottom: 1px solid #eee; padding-bottom: 6px; }
+  label { display: block; font-size: 12px; font-weight: bold; margin-top: 8px; color: #444; }
+  input, select, textarea { width: 100%; padding: 10px; margin-top: 4px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; }
+  .row { display: flex; gap: 8px; }
+  .row > div { flex: 1; }
+  .prod-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #f0f0f0; gap: 10px; }
+  .prod-thumb { width: 64px; height: 64px; border-radius: 8px; object-fit: cover; border: 1px solid #e0e0e0; flex-shrink: 0; cursor: pointer; }
+  .prod-ph { width: 64px; height: 64px; border-radius: 8px; border: 1px dashed #cfd8dc; background: #f8fafc; display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; }
+  .prod-info { flex: 1; padding-right: 4px; }
+  .prod-nome { font-weight: bold; font-size: 14px; }
+  .prod-preco { color: #2e7d32; font-weight: bold; font-size: 13px; margin-top: 2px; }
+  .qtd-box { display: flex; align-items: center; gap: 6px; }
+  .btn-qtd { width: 32px; height: 32px; border: none; border-radius: 6px; background: #1565c0; color: #fff; font-size: 18px; font-weight: bold; cursor: pointer; }
+  .btn-qtd.menos { background: #e0e0e0; color: #333; }
+  .qtd-val { min-width: 24px; text-align: center; font-weight: bold; font-size: 15px; }
+  .barra-fixa { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid #ddd; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 -2px 8px rgba(0,0,0,0.1); }
+  .total-txt { font-size: 16px; font-weight: bold; color: #1565c0; }
+  .btn-enviar { background: #2e7d32; color: #fff; border: none; padding: 12px 20px; border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer; }
+  .btn-enviar:disabled { background: #999; }
+  #sucessoBox { display: none; text-align: center; padding: 24px 16px; }
+  .badge-ok { background: #e8f5e9; color: #2e7d32; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; display: inline-block; margin-bottom: 10px; }
+  #modalFoto { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 200; align-items: center; justify-content: center; flex-direction: column; padding: 16px; }
+  #modalFoto img { max-width: 92%; max-height: 75vh; border-radius: 12px; background: #fff; }
+  #modalFotoTit { color: #fff; font-weight: bold; margin-top: 12px; text-align: center; }
+</style>
+</head>
+<body>
+<header>
+  <h1>LIMA PRODUTOS DE LIMPEZA</h1>
+  <p>Faça seu cadastro e monte seu pedido online</p>
+  <p style="margin:6px 0 0;"><a id="linkTopoWa" href="#" target="_blank" style="color:#fff;text-decoration:underline;font-weight:bold;font-size:13px;">WhatsApp da Loja: (83) 99838-4247</a></p>
+</header>
+
+<div id="formContainer">
+  <div class="card">
+    <h2>1. Seu Cadastro Completo</h2>
+    <label>Nome Completo *</label>
+    <input type="text" id="cliNome" placeholder="Ex: Maria da Silva" required>
+    <div class="row">
+      <div><label>WhatsApp / Telefone *</label><input type="tel" id="cliTel" placeholder="(83) 99999-9999" required></div>
+      <div><label>CPF ou CNPJ (opcional)</label><input type="text" id="cliCpf" placeholder="000.000.000-00"></div>
+    </div>
+    <label>Endereço (Rua e Número) *</label>
+    <input type="text" id="cliEnd" placeholder="Ex: Rua das Flores, 120" required>
+    <div class="row">
+      <div><label>Bairro *</label><input type="text" id="cliBairro" placeholder="Ex: Três Irmãs" required></div>
+      <div><label>Cidade *</label><input type="text" id="cliCidade" value="Campina Grande" required></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>2. Escolha os Produtos</h2>
+    <input type="text" id="buscaProd" placeholder="Buscar produto por nome..." oninput="renderizarProdutos()" style="margin-bottom:10px;">
+    <div id="listaProdutos">Carregando catálogo da loja...</div>
+  </div>
+
+  <div class="card">
+    <h2>3. Pagamento e Observações</h2>
+    <label>Forma de Pagamento Preferida</label>
+    <select id="formaPagto" onchange="document.getElementById('boxVenc').style.display=(this.value==='30 DIAS'||this.value==='2X (30/60)')?'block':'none'">
+      <option value="PIX">PIX</option>
+      <option value="DINHEIRO">Dinheiro</option>
+      <option value="30 DIAS">A Prazo (30 Dias)</option>
+      <option value="2X (30/60)">Parcelado 2x (30/60 Dias)</option>
+    </select>
+    <div id="boxVenc" style="display:block;background:#e3f2fd;padding:10px;border-radius:8px;margin-top:8px">
+      <label style="margin-top:0;color:#1565c0">Data de Vencimento Sugerida</label>
+      <input type="date" id="dataVencSug">
+    </div>
+    <label>Observação (opcional)</label>
+    <textarea id="obsPedido" rows="2" placeholder="Ex: Entregar pela manhã, falar com minha irmã..."></textarea>
+  </div>
+</div>
+
+<div id="sucessoBox" class="card">
+  <div class="badge-ok">PEDIDO ENVIADO COM SUCESSO!</div>
+  <h2>Obrigado pelo seu pedido!</h2>
+  <div id="boxPix" style="display:none; background:#f1f8e9; border:1px solid #81c784; border-radius:10px; padding:14px; margin:14px 0;">
+    <div style="font-weight:bold; color:#2e7d32; font-size:15px; margin-bottom:6px;">Pagamento via PIX (Valor já incluso)</div>
+    <div style="font-size:12px; color:#444; margin-bottom:8px;">Copie o código abaixo e cole na opção <strong>PIX Copia e Cola</strong> do seu banco:</div>
+    <textarea id="txtPixCopiaCola" readonly rows="3" style="width:100%; font-family:monospace; font-size:11px; background:#fff; border:1px solid #ccc; border-radius:6px; padding:8px;"></textarea>
+    <button type="button" onclick="copiarPix()" style="background:#1565c0; color:#fff; border:none; padding:12px; border-radius:8px; font-weight:bold; width:100%; margin-top:8px; cursor:pointer; font-size:14px;">Copiar Código PIX</button>
+    <a id="btnComprovanteWa" href="#" target="_blank" style="display:block; background:#25D366; color:#fff; text-decoration:none; padding:12px; border-radius:8px; font-weight:bold; margin-top:8px; font-size:14px;">Enviar Comprovante no WhatsApp</a>
+  </div>
+  <p id="resumoEnviado" style="font-size:14px; color:#444; line-height:1.5;"></p>
+  <a id="btnWaGeral" href="#" target="_blank" style="display:block;background:#25D366;color:#fff;text-decoration:none;padding:12px;border-radius:8px;font-weight:bold;margin-top:14px;">Falar com a Loja no WhatsApp</a>
+  <button class="btn-enviar" style="margin-top:10px; width:100%;" onclick="novoPedido()">Fazer Outro Pedido</button>
+</div>
+
+<div class="barra-fixa" id="barraFixa">
+  <div>
+    <div style="font-size:11px; color:#666;" id="qtdItensTxt">0 itens</div>
+    <div class="total-txt" id="totalTxt">R$ 0,00</div>
+  </div>
+  <button class="btn-enviar" id="btnEnviar" onclick="enviarPedido()">Enviar Pedido</button>
+</div>
+
+<div id="modalFoto" onclick="this.style.display='none'"><img id="modalFotoImg" src=""><div id="modalFotoTit"></div></div>
+
+<script>
+const DB_URL = "https://" + ["appvendaslima-default-rtdb","firebaseio","com"].join(".") + "/lima_produtos_limpeza";
+const WA_BASE = "https://" + ["wa","me"].join(".") + "/5583998384247";
+let produtos = [];
+let carrinho = {};
+
+const MAPA_FOTOS = [
+  {c:["cloro gel","clore gel"],f:"fotos/cloro-gel.jpg"},
+  {c:["desinfetante lavanda","desinfetante"],f:"fotos/desinfetante-lavanda.jpg"},
+  {c:["desinfetante petalas","petalas de rosas"],f:"fotos/desinfetante-petalas-de-rosas.jpg"},
+  {c:["desinfetante talco"],f:"fotos/desinfetante-talco.jpg"},
+  {c:["escova de bojo","escova bojo"],f:"fotos/escova-de-bojo.jpg"},
+  {c:["lava loucas maca","detergente maca"],f:"fotos/lava-loucas-maca.jpg"},
+  {c:["limpa aluminio"],f:"fotos/limpa-aluminio.jpg"},
+  {c:["limpa ceramica"],f:"fotos/limpa-ceramica.jpg"},
+  {c:["limpa sanitario"],f:"fotos/limpa-sanitario.jpg"},
+  {c:["pedra sanitaria flora","pedra sanitaria floral"],f:"fotos/pedra-sanitaria-flora.jpg"},
+  {c:["pedra sanitaria lavanda"],f:"fotos/pedra-sanitaria-lavanda.jpg"},
+  {c:["pedra sanitaria tutti","pedra sanitaria tutti frutti"],f:"fotos/pedra-sanitaria-tutti-frut.jpg"},
+  {c:["pedra sanitaria eucalipto"],f:"fotos/pedra-sanitaria-eucalipto.jpg"},
+  {c:["polidor de aluminio","polidor aluminio"],f:"fotos/polidor-de-aluminio.jpg"},
+  {c:["rodo grande"],f:"fotos/rodo-grande.jpg"},
+  {c:["rodo pequeno"],f:"fotos/rodo-pequeno.jpg"},
+  {c:["sabonete pessego"],f:"fotos/sabonete-pessego.jpg"},
+  {c:["sabonete acai"],f:"fotos/sabonete-acai.jpg"},
+  {c:["sabonete erva doce"],f:"fotos/sabonete-erva-doce.jpg"}
+];
+
+function getFotoProd(p) {
+  if (p.fotoUri && p.fotoUri.startsWith("http")) return p.fotoUri;
+  const n = (p.nome || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const ach = MAPA_FOTOS.find(x => x.c.some(k => n.includes(k)));
+  return ach ? ach.f : "";
+}
+
+function verFoto(u, t) {
+  document.getElementById("modalFotoImg").src = u;
+  document.getElementById("modalFotoTit").innerText = t;
+  document.getElementById("modalFoto").style.display = "flex";
+}
+
+window.onload = async function() {
+  document.getElementById("linkTopoWa").href = WA_BASE;
+  document.getElementById("btnWaGeral").href = WA_BASE;
+const salvo = JSON.parse(localStorage.getItem("lima_cliente_dados") || "{}");
+if (salvo.nome) document.getElementById("cliNome").value = salvo.nome;
+if (salvo.telefone) document.getElementById("cliTel").value = salvo.telefone;
+if (salvo.cpfCnpj) document.getElementById("cliCpf").value = salvo.cpfCnpj;
+if (salvo.endereco) document.getElementById("cliEnd").value = salvo.endereco;
+if (salvo.bairro) document.getElementById("cliBairro").value = salvo.bairro;
+if (salvo.cidade) document.getElementById("cliCidade").value = salvo.cidade;
+await carregarCatalogo();
+};
+async function carregarCatalogo() {
+const div = document.getElementById("listaProdutos");
+try {
+const resp = await fetch(DB_URL + "/produtos.json?t=" + Date.now());
+if (!resp.ok) { div.innerHTML = "Erro HTTP " + resp.status + ""; return; }
+let data = await resp.json();
+if (typeof data === "string") data = JSON.parse(data);
+const lista = Array.isArray(data) ? data : Object.values(data || {});
+produtos = lista.filter(p => p && p.nome && Number(p.precoVenda) > 0);
+renderizarProdutos();
+} catch (e) {
+div.innerHTML = "Erro: " + e.message + "";
+}
+}
+function renderizarProdutos() {
+const termo = document.getElementById("buscaProd").value.toLowerCase().trim();
+const filtrados = produtos.filter(p => p.nome.toLowerCase().includes(termo));
+const div = document.getElementById("listaProdutos");
+if (filtrados.length === 0) { div.innerHTML = "Nenhum produto encontrado."; return; }
+div.innerHTML = "";
+filtrados.forEach(p => {
+const qtd = carrinho[p.id] || 0;
+const preco = Number(p.precoVenda).toFixed(2).replace(".", ",");
+const fUrl = getFotoProd(p);
+const row = document.createElement("div");
+row.className = "prod-item";
+if (fUrl) {
+const img = document.createElement("img");
+img.className = "prod-thumb";
+img.src = fUrl;
+img.onclick = () => verFoto(fUrl, p.nome);
+img.onerror = () => { const ph = document.createElement("div"); ph.className = "prod-ph"; ph.innerText = "🧴"; img.replaceWith(ph); };
+row.appendChild(img);
+} else {
+const ph = document.createElement("div");
+ph.className = "prod-ph";
+ph.innerText = "🧴";
+row.appendChild(ph);
+}
+const info = document.createElement("div");
+info.className = "prod-info";
+const dNome = document.createElement("div"); dNome.className = "prod-nome"; dNome.innerText = p.nome;
+const dPreco = document.createElement("div"); dPreco.className = "prod-preco"; dPreco.innerText = "R$ " + preco;
+info.append(dNome, dPreco);
+row.appendChild(info);
+const box = document.createElement("div");
+box.className = "qtd-box";
+const btnM = document.createElement("button"); btnM.className = "btn-qtd menos"; btnM.innerText = "-"; btnM.onclick = () => alterarQtd(p.id, -1);
+const valS = document.createElement("span"); valS.className = "qtd-val"; valS.innerText = qtd;
+const btnP = document.createElement("button"); btnP.className = "btn-qtd"; btnP.innerText = "+"; btnP.onclick = () => alterarQtd(p.id, 1);
+box.append(btnM, valS, btnP);
+row.appendChild(box);
+div.appendChild(row);
+});
+}
+function alterarQtd(id, delta) {
+const atual = carrinho[id] || 0;
+const novo = Math.max(0, atual + delta);
+if (novo === 0) delete carrinho[id];
+else carrinho[id] = novo;
+renderizarProdutos();
+atualizarTotal();
+}
+function atualizarTotal() {
+let total = 0, itens = 0;
+for (const [id, qtd] of Object.entries(carrinho)) {
+const p = produtos.find(x => x.id === id);
+if (p) { total += Number(p.precoVenda) * qtd; itens += qtd; }
+}
+document.getElementById("qtdItensTxt").innerText = itens + (itens === 1 ? " item" : " itens");
+document.getElementById("totalTxt").innerText = "R$ " + total.toFixed(2).replace(".", ",");
+}
+async function enviarPedido() {
+const nome = document.getElementById("cliNome").value.trim();
+const telefone = document.getElementById("cliTel").value.trim();
+const cpfCnpj = document.getElementById("cliCpf").value.trim();
+const endereco = document.getElementById("cliEnd").value.trim();
+const bairro = document.getElementById("cliBairro").value.trim();
+const cidade = document.getElementById("cliCidade").value.trim();
+const formaPagamento = document.getElementById("formaPagto").value;
+const dV = document.getElementById("dataVencSug").value;
+let vencBr = "";
+if ((formaPagamento === "30 DIAS" || formaPagamento === "2X (30/60)") && dV) {
+vencBr = dV.split("-").reverse().join("/");
+}
+const obsRaw = document.getElementById("obsPedido").value.trim();
+const observacao = vencBr ? ("Venc. sugerido: " + vencBr + (obsRaw ? " | " + obsRaw : "")) : obsRaw;
+if (!nome || !telefone || !endereco || !bairro || !cidade) { alert("Preencha todos os campos obrigatórios (*) do cadastro."); return; }
+const ids = Object.keys(carrinho);
+if (ids.length === 0) { alert("Escolha pelo menos 1 produto."); return; }
+localStorage.setItem("lima_cliente_dados", JSON.stringify({ nome, telefone, cpfCnpj, endereco, bairro, cidade }));
+let total = 0;
+const itensLista = ids.map(id => {
+const p = produtos.find(x => x.id === id);
+const qtd = carrinho[id];
+const sub = Number(p.precoVenda) * qtd;
+total += sub;
+return { produtoId: p.id, nome: p.nome, qtd: qtd, precoUnit: Number(p.precoVenda), subtotal: sub };
+});
+const pedidoObj = {
+id: "WEB_" + Date.now(), dataMs: Date.now(), status: "PENDENTE",
+cliente: { nome, telefone, cpfCnpj, endereco, bairro, cidade },
+formaPagamento, observacao, total: Number(total.toFixed(2)), itens: itensLista
+};
+const btn = document.getElementById("btnEnviar");
+btn.disabled = true; btn.innerText = "Enviando...";
+try {
+const resp = await fetch(DB_URL + "/pedidos_online/" + pedidoObj.id + ".json", {
+method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(pedidoObj)
+});
+if (!resp.ok) throw new Error("HTTP " + resp.status);
+document.getElementById("formContainer").style.display = "none";
+document.getElementById("barraFixa").style.display = "none";
+document.getElementById("sucessoBox").style.display = "block";
+if (formaPagamento === "PIX") {
+document.getElementById("boxPix").style.display = "block";
+document.getElementById("txtPixCopiaCola").value = gerarPayloadPix(total);
+const msgWa = encodeURIComponent("Olá! Acabei de fazer um pedido no valor de R$ " + total.toFixed(2).replace(".", ",") + " (" + nome + "). Segue o comprovante do PIX:");
+document.getElementById("btnComprovanteWa").href = WA_BASE + "?text=" + msgWa;
+} else {
+document.getElementById("boxPix").style.display = "none";
+}
+document.getElementById("resumoEnviado").innerText = "Cliente: " + nome + "\nEntrega: " + endereco + " - " + bairro + ", " + cidade + "\nTotal: R$ " + total.toFixed(2).replace(".", ",") + "\n\nPedido recebido com sucesso!";
+} catch (e) {
+alert("Erro ao enviar: " + e.message); btn.disabled = false; btn.innerText = "Enviar Pedido";
+}
+}
+function montarCampoEMV(id, valor) { return id + String(valor.length).padStart(2, "0") + valor; }
+function calcularCRC16(payload) {
+let crc = 0xFFFF;
+for (let i = 0; i < payload.length; i++) {
+crc ^= (payload.charCodeAt(i) << 8);
+for (let j = 0; j < 8; j++) { crc = ((crc & 0x8000) !== 0) ? ((crc << 1) ^ 0x1021) & 0xFFFF : (crc << 1) & 0xFFFF; }
+}
+return crc.toString(16).toUpperCase().padStart(4, "0");
+}
+function gerarPayloadPix(valorNum) {
+const chave = "+5583998384247", nomeRecebedor = "LIMA PRODUTOS DE LIMPEZA", cidade = "CAMPINA GRANDE";
+const valorStr = Number(valorNum).toFixed(2);
+const merchantAccount = montarCampoEMV("26", montarCampoEMV("00", "br.gov.bcb.pix") + montarCampoEMV("01", chave));
+const additionalData = montarCampoEMV("62", montarCampoEMV("05", "LIMA" + String(Date.now()).slice(-6)));
+const semCrc = montarCampoEMV("00", "01") + merchantAccount + montarCampoEMV("52", "0000") + montarCampoEMV("53", "986") + montarCampoEMV("54", valorStr) + montarCampoEMV("58", "BR") + montarCampoEMV("59", nomeRecebedor) + montarCampoEMV("60", cidade) + additionalData + "6304";
+return semCrc + calcularCRC16(semCrc);
+}
+function copiarPix() {
+const campo = document.getElementById("txtPixCopiaCola");
+campo.select(); campo.setSelectionRange(0, 99999); navigator.clipboard.writeText(campo.value);
+alert("Código PIX copiado! Agora abra o app do seu banco e escolha PIX Copia e Cola.");
+}
+function novoPedido() {
+carrinho = {}; document.getElementById("obsPedido").value = "";
+renderizarProdutos(); atualizarTotal();
+document.getElementById("sucessoBox").style.display = "none";
+document.getElementById("formContainer").style.display = "block";
+document.getElementById("barraFixa").style.display = "flex";
+const btn = document.getElementById("btnEnviar"); btn.disabled = false; btn.innerText = "Enviar Pedido";
+}
+</script>
+
