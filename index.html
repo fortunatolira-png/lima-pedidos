@@ -111,7 +111,7 @@
 <div id="modalFoto" onclick="this.style.display='none'"><img id="modalFotoImg" src=""><div id="modalFotoTit"></div></div>
 
 <script>
-const DB_URL = "https://" + "https://firebaseio.com";
+const DB_URL = "https://appvendaslima-default-rtdb.https://firebaseio.com";
 let produtos = [];
 let carrinho = {};
 
@@ -201,7 +201,7 @@ row.appendChild(ph);
 }
 const info = document.createElement("div");
 info.className = "prod-info";
-info.innerHTML = '' + p.nome + 'R$ ' + preco + '';
+info.innerHTML = '<div class="prod-nome">' + p.nome + '</div><div class="prod-preco">R$ ' + preco + '</div>';
 row.appendChild(info);
 const box = document.createElement("div");
 box.className = "qtd-box";
@@ -276,7 +276,7 @@ if (formaPagamento === "PIX") {
 document.getElementById("boxPix").style.display = "block";
 document.getElementById("txtPixCopiaCola").value = gerarPayloadPix(total);
 const msgWa = encodeURIComponent("Olá! Acabei de fazer um pedido no valor de R$ " + total.toFixed(2).replace(".", ",") + " (" + nome + "). Segue o comprovante do PIX:");
-document.getElementById("btnComprovanteWa").href = "wa.me" + msgWa;
+document.getElementById("btnComprovanteWa").href = "https://" + "wa.me/5583998384247?text=" + msgWa;
 } else {
 document.getElementById("boxPix").style.display = "none";
 }
