@@ -41,7 +41,7 @@
 <header>
   <h1>LIMA PRODUTOS DE LIMPEZA</h1>
   <p>Faça seu cadastro e monte seu pedido online</p>
-  <p style="margin:6px 0 0;"><a href="https://wa.me" target="_blank" style="color:#fff;text-decoration:underline;font-weight:bold;font-size:13px;">WhatsApp da Loja: (83) 99838-4247</a></p>
+  <p style="margin:6px 0 0;"><a id="linkTopoWa" href="#" target="_blank" style="color:#fff;text-decoration:underline;font-weight:bold;font-size:13px;">WhatsApp da Loja: (83) 99838-4247</a></p>
 </header>
 
 <div id="formContainer">
@@ -93,10 +93,10 @@
     <div style="font-size:12px; color:#444; margin-bottom:8px;">Copie o código abaixo e cole na opção <strong>PIX Copia e Cola</strong> do seu banco:</div>
     <textarea id="txtPixCopiaCola" readonly rows="3" style="width:100%; font-family:monospace; font-size:11px; background:#fff; border:1px solid #ccc; border-radius:6px; padding:8px;"></textarea>
     <button type="button" onclick="copiarPix()" style="background:#1565c0; color:#fff; border:none; padding:12px; border-radius:8px; font-weight:bold; width:100%; margin-top:8px; cursor:pointer; font-size:14px;">Copiar Código PIX</button>
-    <a id="btnComprovanteWa" href="https://wa.me" target="_blank" style="display:block; background:#25D366; color:#fff; text-decoration:none; padding:12px; border-radius:8px; font-weight:bold; margin-top:8px; font-size:14px;">Enviar Comprovante no WhatsApp</a>
+    <a id="btnComprovanteWa" href="#" target="_blank" style="display:block; background:#25D366; color:#fff; text-decoration:none; padding:12px; border-radius:8px; font-weight:bold; margin-top:8px; font-size:14px;">Enviar Comprovante no WhatsApp</a>
   </div>
   <p id="resumoEnviado" style="font-size:14px; color:#444; line-height:1.5;"></p>
-  <a id="btnWaGeral" href="https://wa.me" target="_blank" style="display:block;background:#25D366;color:#fff;text-decoration:none;padding:12px;border-radius:8px;font-weight:bold;margin-top:14px;">Falar com a Loja no WhatsApp</a>
+  <a id="btnWaGeral" href="#" target="_blank" style="display:block;background:#25D366;color:#fff;text-decoration:none;padding:12px;border-radius:8px;font-weight:bold;margin-top:14px;">Falar com a Loja no WhatsApp</a>
   <button class="btn-enviar" style="margin-top:10px; width:100%;" onclick="novoPedido()">Fazer Outro Pedido</button>
 </div>
 
@@ -112,6 +112,7 @@
 
 <script>
 const DB_URL = "https://" + ["appvendaslima-default-rtdb","firebaseio","com"].join(".") + "/lima_produtos_limpeza";
+const WA_BASE = "https://" + ["wa","me"].join(".") + "/5583998384247";
 let produtos = [];
 let carrinho = {};
 
@@ -151,9 +152,11 @@ function verFoto(u, t) {
 }
 
 window.onload = async function() {
-  const salvo = JSON.parse(localStorage.getItem("lima_cliente_dados") || "{}");
-  if (salvo.nome) document.getElementById("cliNome").value = salvo.nome;
-  if (salvo.telefone) document.getElementById("cliTel").value = salvo.telefone;
+  document.getElementById("linkTopoWa").href = WA_BASE;
+  document.getElementById("btnWaGeral").href = WA_BASE;
+const salvo = JSON.parse(localStorage.getItem("lima_cliente_dados") || "{}");
+if (salvo.nome) document.getElementById("cliNome").value = salvo.nome;
+if (salvo.telefone) document.getElementById("cliTel").value = salvo.telefone;
 if (salvo.cpfCnpj) document.getElementById("cliCpf").value = salvo.cpfCnpj;
 if (salvo.endereco) document.getElementById("cliEnd").value = salvo.endereco;
 if (salvo.bairro) document.getElementById("cliBairro").value = salvo.bairro;
@@ -201,7 +204,9 @@ row.appendChild(ph);
 }
 const info = document.createElement("div");
 info.className = "prod-info";
-info.innerHTML = '<div class="prod-nome">' + p.nome + '</div><div class="prod-preco">R$ ' + preco + '</div>';
+const dNome = document.createElement("div"); dNome.className = "prod-nome"; dNome.innerText = p.nome;
+const dPreco = document.createElement("div"); dPreco.className = "prod-preco"; dPreco.innerText = "R$ " + preco;
+info.append(dNome, dPreco);
 row.appendChild(info);
 const box = document.createElement("div");
 box.className = "qtd-box";
@@ -241,7 +246,7 @@ const formaPagamento = document.getElementById("formaPagto").value;
 const dV = document.getElementById("dataVencSug").value;
 let vencBr = "";
 if ((formaPagamento === "30 DIAS" || formaPagamento === "2X (30/60)") && dV) {
-const pt = dV.split("-"); vencBr = pt[2] + "/" + pt[1] + "/" + pt[0];
+vencBr = dV.split("-").reverse().join("/");
 }
 const obsRaw = document.getElementById("obsPedido").value.trim();
 const observacao = vencBr ? ("Venc. sugerido: " + vencBr + (obsRaw ? " | " + obsRaw : "")) : obsRaw;
@@ -276,15 +281,11 @@ if (formaPagamento === "PIX") {
 document.getElementById("boxPix").style.display = "block";
 document.getElementById("txtPixCopiaCola").value = gerarPayloadPix(total);
 const msgWa = encodeURIComponent("Olá! Acabei de fazer um pedido no valor de R$ " + total.toFixed(2).replace(".", ",") + " (" + nome + "). Segue o comprovante do PIX:");
-document.getElementById("btnComprovanteWa").href = "https://" + "wa.me/5583998384247?text=" + msgWa;
+document.getElementById("btnComprovanteWa").href = WA_BASE + "?text=" + msgWa;
 } else {
 document.getElementById("boxPix").style.display = "none";
 }
-document.getElementById("resumoEnviado").innerHTML = "Cliente: " + nome + "
-Entrega: " + endereco + " - " + bairro + ", " + cidade + "
-Total: R$ " + total.toFixed(2).replace(".", ",") + "
-
-Pedido recebido com sucesso!";
+document.getElementById("resumoEnviado").innerText = "Cliente: " + nome + "\nEntrega: " + endereco + " - " + bairro + ", " + cidade + "\nTotal: R$ " + total.toFixed(2).replace(".", ",") + "\n\nPedido recebido com sucesso!";
 } catch (e) {
 alert("Erro ao enviar: " + e.message); btn.disabled = false; btn.innerText = "Enviar Pedido";
 }
@@ -319,5 +320,5 @@ document.getElementById("formContainer").style.display = "block";
 document.getElementById("barraFixa").style.display = "flex";
 const btn = document.getElementById("btnEnviar"); btn.disabled = false; btn.innerText = "Enviar Pedido";
 }
-
+</script>
 
