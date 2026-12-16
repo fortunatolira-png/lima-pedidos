@@ -111,7 +111,7 @@
 <div id="modalFoto" onclick="this.style.display='none'"><img id="modalFotoImg" src=""><div id="modalFotoTit"></div></div>
 
 <script>
-const DB_URL = "https://appvendaslima-default-rtdb.https://firebaseio.com";
+const DB_URL = "https://" + ["appvendaslima-default-rtdb","firebaseio","com"].join(".") + "/lima_produtos_limpeza";
 let produtos = [];
 let carrinho = {};
 
