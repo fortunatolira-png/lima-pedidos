@@ -138,7 +138,7 @@ const MAPA_FOTOS = [
 let ARQUIVOS_GITHUB = [];
 async function carregarListaFotosGithub() {
   try {
-    const api = "https://" + ["api","github","com"].join(".") + "/repos/fortunatolira-png/lima-pedidos/contents/fotos";
+    const api = "https://" + ["api","github","com"].join(".") + "/repos/fortunatolira-png/lima-pedidos/contents/fotos/fotos_produtos";
     const r = await fetch(api);
     if (r.ok) {
       const lista = await r.json();
@@ -157,13 +157,13 @@ function getFotoProd(p) {
     const palavrasArq = base.split(/\s+/).filter(w => w.length > 2);
     if (palavrasArq.length === 0) continue;
     const acertos = palavrasArq.filter(pa => palavrasProd.some(pp => pp.startsWith(pa) || pa.startsWith(pp))).length;
-    if (acertos === palavrasArq.length && acertos > melhorPontos) {
+    if (acertos >= 1 && acertos > melhorPontos) {
       melhorPontos = acertos;
       melhorArq = arq;
     }
   }
-  if (melhorArq) return "fotos/" + encodeURIComponent(melhorArq);
-  const ach = MAPA_FOTOS.find(x => x.c.some(k => nProd.includes(k)));
+  if (melhorArq) return "fotos/fotos_produtos/" + encodeURIComponent(melhorArq);
+  const ach = MAPA_FOTOS.find(x => x.c.some(k => nProd.includes(k) || k.split(" ").some(w => w.length > 4 && nProd.includes(w))));
   return ach ? ach.f : "";
 }
 
