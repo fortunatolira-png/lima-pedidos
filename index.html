@@ -70,16 +70,13 @@
   <div class="card">
     <h2>3. Pagamento e Observações</h2>
     <label>Forma de Pagamento Preferida</label>
-    <select id="formaPagto" onchange="document.getElementById('boxVenc').style.display=(this.value==='30 DIAS'||this.value==='2X (30/60)')?'block':'none'">
+    <select id="formaPagto">
       <option value="PIX">PIX</option>
       <option value="DINHEIRO">Dinheiro</option>
       <option value="30 DIAS">A Prazo (30 Dias)</option>
       <option value="2X (30/60)">Parcelado 2x (30/60 Dias)</option>
     </select>
-    <div id="boxVenc" style="display:block;background:#e3f2fd;padding:10px;border-radius:8px;margin-top:8px">
-      <label style="margin-top:0;color:#1565c0">Data de Vencimento Sugerida</label>
-      <input type="date" id="dataVencSug">
-    </div>
+    
     <label>Observação (opcional)</label>
     <textarea id="obsPedido" rows="2" placeholder="Ex: Entregar pela manhã, falar com minha irmã..."></textarea>
   </div>
@@ -138,10 +135,35 @@ const MAPA_FOTOS = [
   {c:["sabonete erva doce"],f:"fotos/sabonete-erva-doce.jpg"}
 ];
 
+let ARQUIVOS_GITHUB = [];
+async function carregarListaFotosGithub() {
+  try {
+    const api = "https://" + ["api","github","com"].join(".") + "/repos/fortunatolira-png/lima-pedidos/contents/fotos";
+    const r = await fetch(api);
+    if (r.ok) {
+      const lista = await r.json();
+      ARQUIVOS_GITHUB = lista.filter(x => x.type === "file" && /\.(jpg|jpeg|png|webp)$/i.test(x.name)).map(x => x.name);
+    }
+  } catch (e) {}
+}
 function getFotoProd(p) {
   if (p.fotoUri && p.fotoUri.startsWith("http")) return p.fotoUri;
-  const n = (p.nome || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-  const ach = MAPA_FOTOS.find(x => x.c.some(k => n.includes(k)));
+  const norm = s => (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, " ").trim();
+  const nProd = norm(p.nome).replace(/clore/g, "cloro").replace(/sabanete|saboneth/g, "sabonete");
+  const palavrasProd = nProd.split(/\s+/).filter(w => w.length > 2);
+  let melhorArq = "", melhorPontos = 0;
+  for (const arq of ARQUIVOS_GITHUB) {
+    const base = norm(arq.replace(/\.(jpg|jpeg|png|webp)+$/gi, "")).replace(/clore/g, "cloro").replace(/sabanete|saboneth/g, "sabonete");
+    const palavrasArq = base.split(/\s+/).filter(w => w.length > 2);
+    if (palavrasArq.length === 0) continue;
+    const acertos = palavrasArq.filter(pa => palavrasProd.some(pp => pp.startsWith(pa) || pa.startsWith(pp))).length;
+    if (acertos === palavrasArq.length && acertos > melhorPontos) {
+      melhorPontos = acertos;
+      melhorArq = arq;
+    }
+  }
+  if (melhorArq) return "fotos/" + encodeURIComponent(melhorArq);
+  const ach = MAPA_FOTOS.find(x => x.c.some(k => nProd.includes(k)));
   return ach ? ach.f : "";
 }
 
@@ -161,7 +183,7 @@ if (salvo.cpfCnpj) document.getElementById("cliCpf").value = salvo.cpfCnpj;
 if (salvo.endereco) document.getElementById("cliEnd").value = salvo.endereco;
 if (salvo.bairro) document.getElementById("cliBairro").value = salvo.bairro;
 if (salvo.cidade) document.getElementById("cliCidade").value = salvo.cidade;
-await carregarCatalogo();
+await carregarListaFotosGithub(); await carregarCatalogo();
 };
 async function carregarCatalogo() {
 const div = document.getElementById("listaProdutos");
